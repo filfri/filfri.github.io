@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adventskalender</title>
+    
+    <!-- Google Font: Raleway in verschiedenen Stärken -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --plum-950: #1d1221;
+            --plum-900: #2b1b30;
+            --plum-800: #3d2645;
+            --mauve-500: #9e768f;
+            --mauve-300: #c8a4b9;
+            --mauve-200: #e2cad8;
+            --mauve-100: #f4e8ef;
+            --champagne-400: #e5c585;
+            --champagne-300: #f0d8a8;
+            --champagne-200: #f7e9cd;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Raleway', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top center, #3d2645 0%, #241629 55%, #160d19 100%);
+            color: var(--mauve-100);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        ::selection {
+            background: var(--mauve-500);
+            color: #ffffff;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: inherit;
+        }
+
+        /* Filigranes Schnee-Canvas im Hintergrund */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hauptcontainer */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 72rem;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        @media (min-width: 640px) {
+            .main-container {
+                padding: 3.5rem 1.5rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .main-container {
+                padding: 3.5rem 2rem;
+            }
+        }
+
+        /* Kopfbereich */
+        .header-section {
+            text-align: center;
+            max-width: 42rem;
+            margin: 0 auto 2.5rem auto;
+            padding: 0 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .header-section {
+                margin-bottom: 4rem;
+            }
+        }
+
+        .header-subtitle {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--mauve-300);
+            margin: 0 0 0.75rem 0;
+            font-weight: 500;
+        }
+        @media (min-width: 640px) {
+            .header-subtitle {
+                font-size: 0.875rem;
+            }
+        }
+
+        .header-title {
+            font-size: 2rem;
+            font-weight: 200;
+            letter-spacing: 0.04em;
+            margin: 0 0 1rem 0;
+            line-height: 1.2;
+        }
+        @media (min-width: 640px) {
+            .header-title {
+                font-size: 3rem;
+            }
+        }
+
+        .header-description {
+            font-size: 0.9rem;
+            color: rgba(226, 202, 216, 0.85);
+            font-weight: 300;
+            line-height: 1.65;
+            margin: 0;
+        }
+        @media (min-width: 640px) {
+            .header-description {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* 24 Türchen Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+        @media (min-width: 640px) {
+            .calendar-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1.25rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .calendar-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+
+        /* Edle Karten-Optik (Glassmorphism + Gold/Silber Akzente) */
+        .door-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(158, 118, 143, 0.07) 50%, rgba(229, 197, 133, 0.06) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 197, 133, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 900px;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            padding: 0.85rem;
+            width: 100%;
+        }
+
+        .door-special-highlight {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(229, 197, 133, 0.35);
+        }
+
+        .door-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(255, 255, 255, 0.12) 30%,
+                rgba(247, 233, 205, 0.32) 50%,
+                rgba(226, 232, 240, 0.22) 70%,
+                transparent 100%
+            );
+            transform: skewX(-25deg);
+            transition: 0.75s ease;
+        }
+
+        .door-card:hover::before {
+            left: 160%;
+        }
+
+        @media (hover: hover) {
+            .door-card:hover {
+                transform: translateY(-4px) scale(1.02);
+                border-color: rgba(247, 233, 205, 0.85);
+                box-shadow: 0 12px 38px rgba(229, 197, 133, 0.24), 0 0 18px rgba(255, 255, 255, 0.12);
+            }
+            .door-card:hover .door-number {
+                transform: scale(1.1);
+                color: var(--champagne-200);
+            }
+            .door-card:hover .door-action-hint {
+                opacity: 1;
+            }
+        }
+
+        .door-card:active {
+            transform: scale(0.97);
+        }
+
+        .door-card:focus {
+            outline: none;
+        }
+
+        /* Türchen Innenleben */
+        .door-top-opened {
+            font-size: 0.7rem;
+            color: var(--champagne-300);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        .door-top-star {
+            font-size: 0.75rem;
+            color: rgba(229, 197, 133, 0.85);
+            margin-bottom: 0.25rem;
+        }
+        .door-top-dot {
+            font-size: 0.75rem;
+            color: rgba(200, 164, 185, 0.45);
+            margin-bottom: 0.25rem;
+        }
+
+        .door-number {
+            font-size: 2.15rem;
+            letter-spacing: 0.05em;
+            font-weight: 200;
+            color: var(--mauve-100);
+            transition: transform 0.3s ease, color 0.3s ease;
+            line-height: 1.1;
+        }
+        @media (min-width: 640px) {
+            .door-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        .door-bottom-opened {
+            margin-top: 0.45rem;
+            font-size: 0.72rem;
+            color: rgba(226, 202, 216, 0.8);
+        }
+        .door-bottom-locked {
+            margin-top: 0.45rem;
+            font-size: 0.72rem;
+            color: rgba(200, 164, 185, 0.4);
+        }
+        .door-action-hint {
+            margin-top: 0.45rem;
+            font-size: 0.72rem;
+            color: rgba(240, 216, 168, 0.85);
+            transition: opacity 0.3s ease;
+        }
+        @media (min-width: 640px) {
+            .door-action-hint {
+                opacity: 0;
+            }
+        }
+
+        /* Zarter, verspielter 3D-Schwung beim Öffnen */
+        .door-opening {
+            animation: doorSwingOpen 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border-color: rgba(247, 233, 205, 0.9) !important;
+            box-shadow: 0 0 35px rgba(229, 197, 133, 0.45), inset 0 0 25px rgba(255, 255, 255, 0.25) !important;
+        }
+
+        @keyframes doorSwingOpen {
+            0% { transform: perspective(800px) rotateY(0deg) scale(1); }
+            40% { transform: perspective(800px) rotateY(-22deg) scale(1.06); }
+            75% { transform: perspective(800px) rotateY(8deg) scale(1.02); }
+            100% { transform: perspective(800px) rotateY(0deg) scale(1); }
+        }
+
+        /* Schwebende Sternenstaub-Funken beim Öffnen */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            border-radius: 50%;
+            animation: sparkleFloat 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkleFloat {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(180deg); }
+        }
+
+        /* Stil für bereits geöffnete Türchen */
+        .door-opened {
+            background: linear-gradient(145deg, rgba(229, 197, 133, 0.22) 0%, rgba(226, 232, 240, 0.14) 50%, rgba(200, 164, 185, 0.18) 100%);
+            border: 1px solid rgba(247, 233, 205, 0.78);
+            box-shadow: inset 0 0 24px rgba(247, 233, 205, 0.18), 0 4px 20px rgba(229, 197, 133, 0.14);
+        }
+
+        /* Glitzernder Gold- & Silber-Schimmer-Text */
+        .text-gold-gradient {
+            background: linear-gradient(
+                110deg,
+                #d4af37 0%,
+                #fff3d1 22%,
+                #e2e8f0 42%,
+                #f7e9cd 60%,
+                #ffffff 78%,
+                #e5c585 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: metallicShimmer 6.5s linear infinite;
+            filter: drop-shadow(0 0 12px rgba(247, 233, 205, 0.18));
+        }
+
+        @keyframes metallicShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 220% center; }
+        }
+
+        /* Fusszeile */
+        .footer-section {
+            margin-top: 3.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(200, 164, 185, 0.15);
+            text-align: center;
+            font-size: 0.75rem;
+            color: rgba(200, 164, 185, 0.65);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .footer-link {
+            text-decoration: underline;
+            transition: color 0.25s ease;
+            padding: 0.25rem;
+        }
+        .footer-link:hover {
+            color: var(--champagne-300);
+        }
+        .test-mode-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: rgba(200, 164, 185, 0.45);
+            transition: color 0.25s ease;
+            padding: 0.25rem;
+        }
+        .test-mode-btn:hover, .test-mode-btn.active {
+            color: var(--champagne-300);
+        }
+
+        /* Modals / Pop-ups */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            background: rgba(15, 8, 18, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @media (min-width: 640px) {
+            .modal-overlay {
+                padding: 1.5rem;
+            }
+        }
+
+        .modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 48rem;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            background: linear-gradient(155deg, #2d1b33 0%, #211326 55%, #170c1b 100%);
+            border: 1px solid rgba(247, 233, 205, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(229, 197, 133, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+        }
+        @media (min-width: 640px) {
+            .modal-content {
+                padding: 2.5rem;
+            }
+        }
+
+        .modal-content-sm {
+            max-width: 24rem;
+            padding: 1.75rem;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(200, 164, 185, 0.25);
+            color: var(--mauve-200);
+            transition: all 0.25s ease;
+        }
+        .modal-close-btn:hover {
+            color: var(--champagne-300);
+            border-color: rgba(229, 197, 133, 0.6);
+        }
+
+        .modal-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(229, 197, 133, 0.5);
+            background: rgba(229, 197, 133, 0.1);
+            color: var(--champagne-300);
+            font-size: 1.125rem;
+            font-weight: 300;
+            margin-bottom: 0.9rem;
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            margin: 0 0 1.25rem 0;
+            padding: 0 1.5rem;
+        }
+        @media (min-width: 640px) {
+            .modal-title {
+                font-size: 1.85rem;
+            }
+        }
+
+        .modal-body {
+            color: rgba(244, 232, 239, 0.95);
+            font-weight: 300;
+            line-height: 1.65;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.8rem 2rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: 1px solid rgba(229, 197, 133, 0.5);
+            background: linear-gradient(to right, rgba(158, 118, 143, 0.3), rgba(229, 197, 133, 0.2));
+            color: var(--champagne-200);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+        }
+        .primary-btn:hover {
+            background: linear-gradient(to right, rgba(158, 118, 143, 0.5), rgba(229, 197, 133, 0.35));
+            border-color: rgba(247, 233, 205, 0.8);
+        }
+        @media (min-width: 640px) {
+            .primary-btn.auto-width {
+                width: auto;
+            }
+        }
+
+        /* Medien im Modal */
+        .media-image-frame {
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(229, 197, 133, 0.35);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            margin-bottom: 1rem;
+            background: rgba(29, 18, 33, 0.6);
+            padding: 0.4rem;
+        }
+        .media-image-frame img {
+            width: 100%;
+            max-height: 64vh;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .media-video-frame {
+            width: 100%;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(229, 197, 133, 0.4);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        .media-video-frame video {
+            width: 100%;
+            max-height: 66vh;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .media-caption {
+            font-size: 0.98rem;
+            color: rgba(244, 232, 239, 0.94);
+            max-width: 42rem;
+            margin: 0.35rem auto 0 auto;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* Passwort-Eingabefeld */
+        .password-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            background: rgba(29, 18, 33, 0.9);
+            border: 1px solid rgba(200, 164, 185, 0.35);
+            color: var(--mauve-100);
+            text-align: center;
+            font-size: 0.9rem;
+            font-family: inherit;
+            margin-bottom: 1rem;
+        }
+        .password-input:focus {
+            outline: none;
+            border-color: var(--champagne-400);
+        }
+        .password-error {
+            display: none;
+            font-size: 0.8rem;
+            color: #fda4af;
+            margin: -0.4rem 0 0.9rem 0;
+        }
+        .password-error.visible {
+            display: block;
+        }
+
+        /* Sanftes Wackeln bei gesperrtem Türchen */
+        @keyframes doorGentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px) rotate(-1.5deg); }
+            40% { transform: translateX(5px) rotate(1.5deg); }
+            60% { transform: translateX(-3px) rotate(-0.8deg); }
+            80% { transform: translateX(3px) rotate(0.8deg); }
+        }
+
+        .door-locked-shake {
+            animation: doorGentleShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            border-color: rgba(200, 164, 185, 0.65) !important;
+        }
+
+        /* Schwebende Sprechblase direkt am Türchen */
+        .door-popover {
+            position: fixed;
+            z-index: 60;
+            max-width: min(270px, calc(100vw - 24px));
+            background: linear-gradient(155deg, #2d1b33 0%, #1d1022 100%);
+            border: 1px solid rgba(247, 233, 205, 0.55);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 16px rgba(229, 197, 133, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            color: var(--champagne-200);
+            font-size: 0.82rem;
+            text-align: center;
+            line-height: 1.4;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px) scale(0.95);
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .door-popover.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Hinweis-Toast oben */
+        .toast-notification {
+            position: fixed;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 70;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.7rem 1.35rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(229, 197, 133, 0.5);
+            background: rgba(43, 27, 48, 0.96);
+            color: var(--champagne-200);
+            font-size: 0.85rem;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            max-width: calc(100vw - 2rem);
+        }
+        .toast-notification.visible {
+            display: flex;
+        }
+
+        /* Maximale Bild- & Videohöhe auf Smartphones im Querformat */
+        @media screen and (max-width: 950px) and (max-height: 550px) and (orientation: landscape) {
+            .modal-overlay {
+                padding: 0.4rem;
+            }
+            .modal-content {
+                padding: 0.75rem 1rem;
+                max-width: 96vw;
+                max-height: 95vh;
+                border-radius: 1.1rem;
+            }
+            .modal-badge {
+                width: 2.1rem;
+                height: 2.1rem;
+                font-size: 0.9rem;
+                margin-bottom: 0.4rem;
+            }
+            .modal-close-btn {
+                top: 0.6rem;
+                right: 0.6rem;
+                width: 2.1rem;
+                height: 2.1rem;
+            }
+            .modal-title,
+            .modal-footer-action {
+                display: none !important;
+            }
+            .media-image-frame,
+            .media-video-frame {
+                margin-bottom: 0.4rem;
+                padding: 0.25rem;
+            }
+            .media-image-frame img {
+                max-height: 76vh;
+            }
+            .media-video-frame video {
+                max-height: 78vh;
+            }
+            .media-caption {
+                font-size: 0.85rem;
+                line-height: 1.45;
+            }
+        }
+
+        /* Querformat-Hinweis für Smartphones im Hochformat */
+        .portrait-warning-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #3d2645 0%, #1d1221 70%, #120a14 100%);
+            color: var(--mauve-100);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media screen and (max-width: 767px) and (orientation: portrait) {
+            .portrait-warning-overlay {
+                display: flex;
+            }
+            body {
+                overflow: hidden;
+            }
+        }
+
+        .phone-rotate-icon {
+            width: 54px;
+            height: 92px;
+            border: 2px solid var(--champagne-400);
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 0 25px rgba(229, 197, 133, 0.25);
+            animation: rotatePhoneHint 2.6s ease-in-out infinite;
+        }
+
+        .phone-rotate-icon::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 2px;
+            background: var(--champagne-300);
+            border-radius: 2px;
+        }
+
+        @keyframes rotatePhoneHint {
+            0%, 20% { transform: rotate(0deg); }
+            50%, 80% { transform: rotate(-90deg); }
+            100% { transform: rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hinweis zum Drehen auf Querformat bei Smartphones im Hochformat -->
+    <div class="portrait-warning-overlay" aria-live="polite">
+        <div class="phone-rotate-icon"></div>
+        <p class="header-subtitle" style="margin-bottom: 0.5rem;">Kleiner Hinweis</p>
+        <h2 class="text-gold-gradient" style="font-size: 1.65rem; font-weight: 300; margin: 0 0 0.9rem 0;">
+            Bitte ins Querformat drehen
+        </h2>
+        <p style="font-size: 0.95rem; color: rgba(226, 202, 216, 0.88); font-weight: 300; line-height: 1.6; max-width: 20rem; margin: 0;">
+            Damit du alle Bilder, Videos und Texte wunderbar lesen kannst, drehe dein Smartphone bitte kurz quer. ✨
+        </p>
+    </div>
+
+    <!-- Filigraner Schneefall -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Hauptcontainer -->
+    <div class="main-container">
+
+        <!-- Kopfbereich / Titel -->
+        <header class="header-section">
+            <p class="header-subtitle">
+                24 kleine Lichtblicke
+            </p>
+            <h1 class="header-title text-gold-gradient">
+                Adventskalender
+            </h1>
+            <p class="header-description">
+                Jeden Tag einen kleinen Lichtmoment in dieser dunklen Jahreszeit.<br>
+                Öffne dein heutiges Türchen und lass dich inspirieren.
+            </p>
+        </header>
+
+        <!-- 24 Türchen Grid -->
+        <main id="calendarGrid" class="calendar-grid">
+            <!-- Türchen 1–24 werden dynamisch per JavaScript generiert -->
+        </main>
+
+        <!-- Fusszeile -->
+        <footer class="footer-section">
+            <div>
+                Mit Liebe gestaltet • <button type="button" onclick="resetOpenedDoors()" class="footer-link">Geöffnete Türchen zurücksetzen</button>
+            </div>
+            <div>
+                <button type="button" id="testModeBtn" onclick="handleTestModeButtonClick()" 
+                    class="test-mode-btn"
+                    title="Test-Modus (Passwortgeschützt)">
+                    <span id="testIcon">🔒</span>
+                    <span id="testLabel" style="text-decoration: underline;">Test-Modus</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal / Pop-up für den Türchen-Inhalt -->
+    <div id="doorModal" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-content">
+            
+            <!-- Schliessen-Button -->
+            <button type="button" onclick="closeModal()" aria-label="Schliessen" class="modal-close-btn">
+                ✕
+            </button>
+
+            <!-- Dekorative Tageszahl -->
+            <div class="modal-badge" id="modalDayBadge">
+                1
+            </div>
+
+            <!-- Titel des Türchens -->
+            <h2 id="modalTitle" class="modal-title text-gold-gradient">
+                Überschrift
+            </h2>
+
+            <!-- Dynamischer Inhaltsbereich -->
+            <div id="modalBody" class="modal-body">
+                <!-- Inhalt wird hier eingefügt -->
+            </div>
+
+            <!-- Fuss-Button im Modal -->
+            <div class="modal-footer-action" style="margin-top: 2rem;">
+                <button type="button" onclick="closeModal()" class="primary-btn auto-width">
+                    Wundervoll
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passwort-Modal für den Test-Modus -->
+    <div id="passwordModal" class="modal-overlay" onclick="closePasswordModalOnBackdrop(event)">
+        <div class="modal-content modal-content-sm">
+            <button type="button" onclick="closePasswordModal()" aria-label="Schliessen" class="modal-close-btn">
+                ✕
+            </button>
+
+            <div class="modal-badge">
+                🔑
+            </div>
+
+            <h3 class="modal-title text-gold-gradient" style="font-size: 1.35rem; margin-bottom: 0.5rem;">
+                Test-Modus freischalten
+            </h3>
+            <p style="font-size: 0.85rem; color: rgba(226, 202, 216, 0.8); font-weight: 300; margin: 0 0 1.25rem 0;">
+                Bitte gib das Passwort ein, um alle Türchen vorab zu öffnen.
+            </p>
+
+            <form onsubmit="submitTestModePassword(event)">
+                <input type="password" id="testPasswordInput" placeholder="Passwort eingeben..." autocomplete="off" class="password-input">
+                
+                <p id="passwordErrorMsg" class="password-error">
+                    Das Passwort stimmt leider nicht.
+                </p>
+
+                <button type="submit" class="primary-btn">
+                    Entsperren
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Schwebende Nachricht direkt beim angeklickten Türchen -->
+    <div id="doorPopover" class="door-popover">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            <span style="font-size: 1rem; flex-shrink: 0;">✨</span>
+            <span id="doorPopoverMessage">Noch ein kleines bisschen Geduld...</span>
+        </div>
+    </div>
+
+    <!-- Sanfte Hinweis-Box oben (für Test-Modus & Reset) -->
+    <div id="toastNotification" class="toast-notification">
+        <span style="font-size: 1rem; flex-shrink: 0;">✨</span>
+        <span id="toastMessage">Hinweis</span>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * PASSWORT FÜR DEN TEST-MODUS
+         * ============================================================================
+         */
+        const TEST_MODE_PASSWORD = 'Lichtblick2026';
+
+        /**
+         * ============================================================================
+         * 1. DEINE 24 INHALTE
+         * ============================================================================
+         */
+        const calendarContent = [
+            {
+                day: 1,
+                type: 'image',
+                title: 'Lichtmoment am 1. Dezember',
+                imageUrl: 'medien/Tag01.PNG',
+                text: 'Die meisten Grenzen existieren nicht in der Wirklichkeit, sondern in unseren Vorstellungen davon, was möglich ist.'
+            },
+            {
+                day: 2,
+                type: 'video',
+                title: 'Lichtmoment am 2. Dezember',
+                videoUrl: 'medien/Tag02.mp4',
+                posterUrl: '',
+                text: 'Sei freundlich zu dir selbst. Niemand lernt laufen, ohne zu stolpern. Und niemand wächst, ohne Fehler zu machen.'
+            },
+            {
+                day: 3,
+                type: 'image',
+                title: 'Lichtmoment am 3. Dezember',
+                imageUrl: 'medien/Tag03.PNG',
+                text: 'Erlaube dir heute eine kurze Pause vom Müssen – einfach nur sein, ohne etwas leisten zu müssen.'
+            },
+            {
+                day: 4,
+                type: 'video',
+                title: 'Lichtmoment am 4. Dezember',
+                videoUrl: 'medien/Tag04.mp4',
+                posterUrl: '',
+                text: 'Vertraue dem Prozess. Auch der Bambus wächst zunächst dort, wo niemand hinsieht.'
+            },
+            {
+                day: 5,
+                type: 'image',
+                title: 'Lichtmoment am 5. Dezember',
+                imageUrl: 'medien/Tag05.PNG',
+                text: 'Was du in dir siehst, beeinflusst, was du aus dir machst.'
+            },
+            {
+                day: 6,
+                type: 'video',
+                title: 'Lichtmoment am 6. Dezember ✨',
+                videoUrl: 'medien/Tag06.mp4',
+                posterUrl: '',
+                text: 'Die Umstände bestimmen nicht immer unser Leben. Oft bestimmt unsere Haltung zu ihnen, wie wir sie erleben.'
+            },
+            {
+                day: 7,
+                type: 'image',
+                title: 'Lichtmoment am 7. Dezember',
+                imageUrl: 'medien/Tag07.PNG',
+                text: 'Das Schönste daran ist nicht das, was gegeben wird, sondern das Gefühl, gesehen und geschätzt zu werden.'
+            },
+            {
+                day: 8,
+                type: 'video',
+                title: 'Lichtmoment am 8. Dezember',
+                videoUrl: 'medien/Tag08.mp4',
+                posterUrl: '',
+                text: 'Manche Menschen wachsen dort auf, wo wenig blüht. Das bedeutet nicht, dass ihre Zukunft nicht voller Blüten sein kann.'
+            },
+            {
+                day: 9,
+                type: 'image',
+                title: 'Lichtmoment am 9. Dezember',
+                imageUrl: 'medien/Tag09.PNG',
+                text: 'Manchmal siehst du nur die Raupe in dir, während das Leben bereits an deinen Flügeln arbeitet.'
+            },
+            {
+                day: 10,
+                type: 'video',
+                title: 'Lichtmoment am 10. Dezember',
+                videoUrl: 'medien/Tag10.mp4',
+                posterUrl: '',
+                text: 'Gesunde Grenzen entstehen nicht durch Härte. Sie entstehen durch Selbstrespekt.'
+            },
+            {
+                day: 11,
+                type: 'image',
+                title: 'Lichtmoment am 11. Dezember',
+                imageUrl: 'medien/Tag11.PNG',
+                text: 'Perspektive verändert nicht die Wirklichkeit. Aber sie verändert, wie du sie wahrnimmst.'
+            },
+            {
+                day: 12,
+                type: 'video',
+                title: 'Lichtmoment am 12. Dezember',
+                videoUrl: 'medien/Tag12.mp4',
+                posterUrl: '',
+                text: 'Heb heute für einen kurzen Moment den Blick – vielleicht wartet über dem Teich genau das Licht, das du gerade brauchst.'
+            },
+            {
+                day: 13,
+                type: 'image',
+                title: 'Lichtmoment am 13. Dezember',
+                imageUrl: 'medien/Tag13.PNG',
+                text: 'Worauf darf heute deine Linse scharf stellen – und welchen Moment möchtest du dir besonders gut merken?'
+            },
+            {
+                day: 14,
+                type: 'video',
+                title: 'Lichtmoment am 14. Dezember',
+                videoUrl: 'medien/Tag14.mp4',
+                posterUrl: '',
+                text: 'Wenn du das Richtige pflegst, kommen die schönen Momente oft ganz von allein zu dir.'
+            },
+            {
+                day: 15,
+                type: 'video',
+                title: 'Lichtmoment am 15. Dezember',
+                videoUrl: 'medien/Tag15.mp4',
+                posterUrl: '',
+                text: 'Manchmal braucht es keinen grossen Kraftakt auf einmal, sondern ein liebevolles, regelmässiges Dranbleiben im eigenen Tempo.'
+            },
+            {
+                day: 16,
+                type: 'video',
+                title: 'Lichtmoment am 16. Dezember',
+                videoUrl: 'medien/Tag16.mp4',
+                posterUrl: '',
+                text: 'Dein eigener Blick auf dich ist oft strenger und enger als das, was andere an Schönheit in dir wahrnehmen.'
+            },
+            {
+                day: 17,
+                type: 'image',
+                title: 'Lichtmoment am 17. Dezember',
+                imageUrl: 'medien/Tag17.PNG',
+                text: 'Du bist nicht weniger wertvoll, nur weil jemand deinen Glanz gerade nicht erkennt.'
+            },
+            {
+                day: 18,
+                type: 'video',
+                title: 'Lichtmoment am 18. Dezember',
+                videoUrl: 'medien/Tag18.mp4',
+                posterUrl: '',
+                text: 'Vielleicht geht es gar nicht im Kreis herum, sondern langsam und stetig eine Ebene höher.'
+            },
+            {
+                day: 19,
+                type: 'image',
+                title: 'Lichtmoment am 19. Dezember',
+                imageUrl: 'medien/Tag19.PNG',
+                text: 'Welche alte Überzeugung hält dich vielleicht nur noch aus Gewohnheit fest, obwohl du längst viel mehr Kraft in dir trägst?'
+            },
+            {
+                day: 20,
+                type: 'image',
+                title: 'Lichtmoment am 20. Dezember',
+                imageUrl: 'medien/Tag20.PNG',
+                text: 'Dein eigenes Licht darf auch dann leuchten, wenn nicht alles rundherum perfekt ist.'
+            },
+            {
+                day: 21,
+                type: 'video',
+                title: 'Lichtmoment am 21. Dezember',
+                videoUrl: 'medien/Tag21.mp4',
+                posterUrl: '',
+                text: 'Auch die höchste Eiche begann als kleiner Samen. Nicht der Anfang entscheidet, wie gross etwas wird.'
+            },
+            {
+                day: 22,
+                type: 'image',
+                title: 'Lichtmoment am 22. Dezember',
+                imageUrl: 'medien/Tag22.PNG',
+                text: 'Dein Weg muss nicht wie der eines anderen aussehen, um genau richtig zu sein.'
+            },
+            {
+                day: 23,
+                type: 'video',
+                title: 'Lichtmoment am 23. Dezember',
+                videoUrl: 'medien/Tag23.mp4',
+                posterUrl: '',
+                text: 'Manchmal haben gerade die Bruchlinien das grösste Potenzial.'
+            },
+            {
+                day: 24,
+                type: 'video',
+                title: '✨',
+                videoUrl: 'medien/Tag24.mp4',
+                posterUrl: '',
+                text: 'Ich wünsche dir von Herzen Wärme, Geborgenheit und liebevolle Momente!'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. ZUSTAND, PASSWORT & DATUMSLOGIK
+         * ============================================================================
+         */
+        let openedDoors = new Set();
+        let isTestMode = false;
+
+        function canOpenDoor(day) {
+            if (isTestMode) return true;
+            if (openedDoors.has(day)) return true;
+
+            const today = new Date();
+            const currentMonth = today.getMonth(); // 11 = Dezember
+            const currentDay = today.getDate();
+
+            if (currentMonth === 11 && day <= currentDay) {
+                return true;
+            }
+            return false;
+        }
+
+        function handleTestModeButtonClick() {
+            if (isTestMode) {
+                setTestMode(false);
+            } else {
+                openPasswordModal();
+            }
+        }
+
+        function openPasswordModal() {
+            const modal = document.getElementById('passwordModal');
+            const input = document.getElementById('testPasswordInput');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+            input.value = '';
+            errorMsg.classList.remove('visible');
+            modal.classList.add('open');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closePasswordModal() {
+            const modal = document.getElementById('passwordModal');
+            modal.classList.remove('open');
+        }
+
+        function closePasswordModalOnBackdrop(event) {
+            if (event.target.id === 'passwordModal') {
+                closePasswordModal();
+            }
+        }
+
+        function submitTestModePassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('testPasswordInput');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+
+            if (input.value === TEST_MODE_PASSWORD) {
+                closePasswordModal();
+                setTestMode(true);
+            } else {
+                errorMsg.classList.add('visible');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function setTestMode(active) {
+            isTestMode = active;
+            const btn = document.getElementById('testModeBtn');
+            const icon = document.getElementById('testIcon');
+            const label = document.getElementById('testLabel');
+
+            if (isTestMode) {
+                icon.textContent = '🔓';
+                label.textContent = 'Test-Modus aktiv (Alle offen)';
+                btn.classList.add('active');
+                showToast('Test-Modus aktiviert: Du kannst jetzt alle 24 Türchen öffnen.');
+            } else {
+                icon.textContent = '🔒';
+                label.textContent = 'Test-Modus';
+                btn.classList.remove('active');
+                showToast('Datumssperre ist wieder aktiv.');
+            }
+            renderCalendar();
+        }
+
+        function resetOpenedDoors() {
+            openedDoors.clear();
+            renderCalendar();
+            showToast('Alle Türchen wurden wieder verschlossen.');
+        }
+
+        /**
+         * ============================================================================
+         * 3. EIGENER JINGLE-SOUNDEFFEKT (medien/jingle.mp3)
+         * ============================================================================
+         */
+        const doorJingleAudio = new Audio('medien/jingle.mp3');
+        doorJingleAudio.preload = 'auto';
+        doorJingleAudio.volume = 0.7;
+
+        function playMagicChime() {
+            try {
+                doorJingleAudio.pause();
+                doorJingleAudio.currentTime = 0;
+                const playPromise = doorJingleAudio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        // Still ignorieren, falls Browser Autoplay einschränkt
+                    });
+                }
+            } catch (e) {
+                // Still ignorieren
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. VERSPIELTER STERNENSTAUB-EFFEKT BEIM ÖFFNEN
+         * ============================================================================
+         */
+        function spawnSparkles(element) {
+            if (!element) return;
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const colors = ['#f7e9cd', '#e5c585', '#ffffff', '#e2cad8'];
+            const particleCount = 18;
+
+            for (let i = 0; i < particleCount; i++) {
+                const sparkle = document.createElement('span');
+                sparkle.className = 'sparkle-particle';
+
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.4;
+                const distance = 45 + Math.random() * 65;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 20;
+
+                const size = 3 + Math.random() * 4;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                sparkle.style.left = `${centerX}px`;
+                sparkle.style.top = `${centerY}px`;
+                sparkle.style.width = `${size}px`;
+                sparkle.style.height = `${size}px`;
+                sparkle.style.backgroundColor = color;
+                sparkle.style.boxShadow = `0 0 8px ${color}`;
+                sparkle.style.setProperty('--tx', `${tx}px`);
+                sparkle.style.setProperty('--ty', `${ty}px`);
+
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1250);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. KALENDER RENDERING & INTERAKTION
+         * ============================================================================
+         */
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const order = [14, 3, 21, 7, 19, 1, 11, 24, 5, 16, 9, 22, 2, 18, 12, 6, 20, 4, 15, 8, 23, 10, 17, 13];
+
+            order.forEach(day => {
+                const card = createDoorCard(day);
+                grid.appendChild(card);
+            });
+        }
+
+        function createDoorCard(day) {
+            const isOpened = openedDoors.has(day);
+            const isUnlocked = canOpenDoor(day);
+            const isSpecial = day === 24 || day === 6;
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.id = `door-card-${day}`;
+            card.onclick = () => handleDoorClick(day, card);
+
+            const classes = ['door-card'];
+            if (isOpened) classes.push('door-opened');
+            if (isSpecial) classes.push('door-special-highlight');
+            card.className = classes.join(' ');
+
+            const topDecor = isOpened 
+                ? '<span class="door-top-opened">Geöffnet</span>'
+                : (isSpecial ? '<span class="door-top-star">✦</span>' : '<span class="door-top-dot">•</span>');
+
+            const numberExtraClass = isOpened ? 'text-gold-gradient' : '';
+
+            const bottomDecor = isOpened
+                ? '<span class="door-bottom-opened">Erneut ansehen</span>'
+                : (!isUnlocked 
+                    ? '<span class="door-bottom-locked">✦</span>' 
+                    : '<span class="door-action-hint">Öffnen</span>');
+
+            card.innerHTML = `
+                ${topDecor}
+                <span class="door-number ${numberExtraClass}">
+                    ${day}
+                </span>
+                ${bottomDecor}
+            `;
+
+            return card;
+        }
+
+        function handleDoorClick(day, cardElement) {
+            if (!canOpenDoor(day)) {
+                const messages = [
+                    `Psst... für Türchen Nr. ${day} brauchst du noch ein kleines bisschen Geduld ✨`,
+                    `Ein kleiner Moment Geduld noch! Türchen ${day} öffnet sich erst am ${day}. Dezember 🤍`,
+                    `Noch schläft die Überraschung hinter Türchen ${day}. Komm am ${day}. Dezember wieder vorbei ❄️`
+                ];
+                const randomMsg = messages[day % messages.length];
+
+                if (cardElement) {
+                    cardElement.classList.remove('door-locked-shake');
+                    void cardElement.offsetWidth;
+                    cardElement.classList.add('door-locked-shake');
+                }
+                showDoorPopover(cardElement, randomMsg);
+                return;
+            }
+
+            hideDoorPopover();
+            playMagicChime();
+            spawnSparkles(cardElement);
+
+            if (cardElement) {
+                cardElement.classList.add('door-opening');
+            }
+
+            setTimeout(() => {
+                openedDoors.add(day);
+                renderCalendar();
+
+                const item = calendarContent.find(c => c.day === day) || {
+                    day,
+                    type: 'quote',
+                    title: `Türchen ${day}`,
+                    text: 'Eine kleine Überraschung wartet auf dich!'
+                };
+
+                openDoorModal(item);
+            }, 420);
+        }
+
+        function openDoorModal(item) {
+            const modal = document.getElementById('doorModal');
+            const badge = document.getElementById('modalDayBadge');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            badge.textContent = item.day;
+            title.textContent = item.title;
+            body.innerHTML = '';
+
+            if (item.type === 'quote') {
+                body.innerHTML = `
+                    <p style="font-size: 1.1rem; font-style: italic; line-height: 1.7; padding: 0.5rem 0;">
+                        ${item.text}
+                    </p>
+                    ${item.author ? `<p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(240, 216, 168, 0.8); padding-top: 0.5rem;">— ${item.author}</p>` : ''}
+                `;
+            } 
+            else if (item.type === 'image') {
+                body.innerHTML = `
+                    <div class="media-image-frame">
+                        <img src="${item.imageUrl}" alt="${item.title}" 
+                             onerror="this.src='https://placehold.co/800x520/2b1b30/e5c585?text=Bilddatei:+${encodeURIComponent(item.imageUrl)}'">
+                    </div>
+                    ${item.text ? `<p class="media-caption">${item.text}</p>` : ''}
+                `;
+            } 
+            else if (item.type === 'video') {
+                const posterAttr = item.posterUrl ? `poster="${item.posterUrl}"` : '';
+                body.innerHTML = `
+                    <div class="media-video-frame">
+                        <video controls playsinline preload="metadata" ${posterAttr}>
+                            <source src="${item.videoUrl}" type="video/mp4">
+                            Dein Browser unterstützt dieses Videoformat leider nicht.
+                        </video>
+                    </div>
+                    ${item.text ? `<p class="media-caption">${item.text}</p>` : ''}
+                `;
+            }
+
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('doorModal');
+            const body = document.getElementById('modalBody');
+            body.innerHTML = '';
+            modal.classList.remove('open');
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'doorModal') {
+                closeModal();
+            }
+        }
+
+        let popoverTimeout;
+        function showDoorPopover(cardElement, msg) {
+            const popover = document.getElementById('doorPopover');
+            const msgEl = document.getElementById('doorPopoverMessage');
+            if (!popover || !cardElement) return;
+
+            msgEl.textContent = msg;
+            popover.classList.remove('visible');
+            popover.style.left = '0px';
+            popover.style.top = '0px';
+
+            const cardRect = cardElement.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const margin = 12;
+
+            let left = cardRect.left + (cardRect.width / 2) - (popRect.width / 2);
+            left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+
+            let top = cardRect.top - popRect.height - 10;
+            if (top < margin) {
+                top = cardRect.bottom + 10;
+            }
+
+            popover.style.left = `${left}px`;
+            popover.style.top = `${top}px`;
+
+            requestAnimationFrame(() => {
+                popover.classList.add('visible');
+            });
+
+            clearTimeout(popoverTimeout);
+            popoverTimeout = setTimeout(hideDoorPopover, 3400);
+        }
+
+        function hideDoorPopover() {
+            const popover = document.getElementById('doorPopover');
+            if (popover) {
+                popover.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('scroll', hideDoorPopover, { passive: true });
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = msg;
+            toast.classList.add('visible');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 4000);
+        }
+
+        /**
+         * ============================================================================
+         * 6. FILIGRANE SCHNEEFLOCKEN & FEINER GOLD-/SILBER-GLITZER (Canvas Animation)
+         * ============================================================================
+         */
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakeCount = Math.min(85, Math.floor(width / 14));
+            const flakes = Array.from({ length: flakeCount }, () => {
+                const randType = Math.random();
+                let particleType = 'snow';
+                if (randType > 0.78) particleType = 'gold';
+                else if (randType > 0.60) particleType = 'silver';
+                else if (randType > 0.35) particleType = 'crystal';
+
+                return {
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.6 + 1.1,
+                    speedY: Math.random() * 0.55 + 0.22,
+                    speedX: Math.random() * 0.36 - 0.18,
+                    baseOpacity: Math.random() * 0.5 + 0.25,
+                    particleType,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.015,
+                    twinkleSpeed: Math.random() * 0.04 + 0.015,
+                    twinklePhase: Math.random() * Math.PI * 2
+                };
+            });
+
+            function drawCrystal(x, y, radius, angle, opacity) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.strokeStyle = `rgba(244, 232, 239, ${opacity})`;
+                ctx.lineWidth = 0.8;
+                for (let i = 0; i < 3; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(-radius * 1.6, 0);
+                    ctx.lineTo(radius * 1.6, 0);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawGlitterStar(x, y, radius, twinkle, isGold) {
+                const alpha = Math.max(0.08, twinkle);
+                ctx.save();
+                ctx.translate(x, y);
+
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 2.6);
+                if (isGold) {
+                    gradient.addColorStop(0, `rgba(255, 243, 209, ${alpha})`);
+                    gradient.addColorStop(0.5, `rgba(229, 197, 133, ${alpha * 0.55})`);
+                    gradient.addColorStop(1, 'rgba(229, 197, 133, 0)');
+                } else {
+                    gradient.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+                    gradient.addColorStop(0.5, `rgba(216, 224, 235, ${alpha * 0.55})`);
+                    gradient.addColorStop(1, 'rgba(216, 224, 235, 0)');
+                }
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 2.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (twinkle > 0.65) {
+                    ctx.strokeStyle = isGold ? `rgba(255, 248, 225, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath();
+                    ctx.moveTo(-radius * 2, 0);
+                    ctx.lineTo(radius * 2, 0);
+                    ctx.moveTo(0, -radius * 2);
+                    ctx.lineTo(0, radius * 2);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function animateSnow() {
+                ctx.clearRect(0, 0, width, height);
+
+                flakes.forEach(f => {
+                    f.y += f.speedY;
+                    f.x += f.speedX + Math.sin(f.y * 0.01) * 0.2;
+                    f.angle += f.spin;
+                    f.twinklePhase += f.twinkleSpeed;
+
+                    if (f.y > height + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 10) f.x = -10;
+                    if (f.x < -10) f.x = width + 10;
+
+                    if (f.particleType === 'gold' || f.particleType === 'silver') {
+                        const twinkle = ((Math.sin(f.twinklePhase) + 1) / 2) * 0.9;
+                        drawGlitterStar(f.x, f.y, f.r, twinkle, f.particleType === 'gold');
+                    } else if (f.particleType === 'crystal') {
+                        drawCrystal(f.x, f.y, f.r, f.angle, f.baseOpacity);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r * 0.7, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${f.baseOpacity})`;
+                        ctx.fill();
+                    }
+                });
+
+                requestAnimationFrame(animateSnow);
+            }
+
+            animateSnow();
+        }
+
+        window.onload = function() {
+            renderCalendar();
+            initSnowfall();
+        };
+    </script>
+</body>
+</html>
